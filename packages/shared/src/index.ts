@@ -374,3 +374,70 @@ export interface PushStatusResponse {
   vapidPublicKey: string | null;
   subscriptionCount: number;
 }
+
+// ==========================================
+// Real-time Family Chat (Step 5)
+// ==========================================
+
+export const CreateChatRoomSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "채팅방 이름을 입력해 주세요.")
+    .max(40, "채팅방 이름은 40자 이하로 입력해 주세요."),
+  memberIds: z
+    .array(z.string().uuid())
+    .min(1, "함께할 가족 구성원을 1명 이상 선택해 주세요."),
+});
+export type CreateChatRoomInput = z.infer<typeof CreateChatRoomSchema>;
+
+export const SendChatMessageSchema = z
+  .object({
+    content: z.string().trim().max(2000).nullable().optional(),
+    mediaId: z.string().uuid().nullable().optional(),
+  })
+  .refine(
+    (d) => Boolean((d.content && d.content.length > 0) || d.mediaId),
+    "메시지를 입력하거나 사진·영상을 선택해 주세요."
+  );
+export type SendChatMessageInput = z.infer<typeof SendChatMessageSchema>;
+
+export const SaveChatMediaToFeedSchema = z.object({
+  content: z.string().trim().max(5000).optional(),
+});
+export type SaveChatMediaToFeedInput = z.infer<typeof SaveChatMediaToFeedSchema>;
+
+export interface ChatMessageItem {
+  id: string;
+  roomId: string;
+  content: string | null;
+  media: MediaItem | null;
+  sender: FamilyAuthorItem;
+  createdAt: string;
+}
+
+export interface ChatRoomSummary {
+  id: string;
+  name: string;
+  type: ChatRoomType;
+  memberCount: number;
+  unreadCount: number;
+  lastMessage: ChatMessageItem | null;
+  createdAt: string;
+}
+
+export interface ChatRoomListResponse {
+  rooms: ChatRoomSummary[];
+  totalUnread: number;
+}
+
+export interface ChatMessagesResponse {
+  room: {
+    id: string;
+    name: string;
+    type: ChatRoomType;
+    members: FamilyAuthorItem[];
+  };
+  messages: ChatMessageItem[];
+  nextCursor: string | null;
+}

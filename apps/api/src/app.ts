@@ -8,8 +8,10 @@ import { ZodError } from "zod";
 import type { HealthResponse } from "@maru/shared";
 import type { AppEnv } from "./config/env.js";
 import type { Database } from "./db/index.js";
+import type { ChatRealtimeHub } from "./lib/socket.js";
 import { registerAdminRoutes } from "./routes/admin.js";
 import { HttpError, registerAuthRoutes } from "./routes/auth.js";
+import { registerChatRoutes } from "./routes/chat.js";
 import { registerEventRoutes } from "./routes/events.js";
 import { registerMediaRoutes } from "./routes/media.js";
 import { registerPostRoutes } from "./routes/posts.js";
@@ -22,6 +24,7 @@ export async function buildApp(deps: {
   db: Database;
   enqueueMedia?: EnqueueMediaFn;
   pushService?: PushService;
+  getChatHub?: () => ChatRealtimeHub | null;
 }) {
   const { env, db } = deps;
   const pushService = deps.pushService ?? createPushService({ env, db });
@@ -112,6 +115,11 @@ export async function buildApp(deps: {
   await registerPostRoutes(app, { ...deps, pushService });
   await registerEventRoutes(app, deps);
   await registerPushRoutes(app, { ...deps, pushService });
+  await registerChatRoutes(app, {
+    ...deps,
+    pushService,
+    getChatHub: deps.getChatHub,
+  });
 
   return app;
 }

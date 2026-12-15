@@ -1,14 +1,14 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import { MessageCircle } from "lucide-react";
 import { AppShell } from "./components/AppShell.js";
 import { AuthProvider, useAuth } from "./context/AuthContext.js";
+import { ChatProvider } from "./context/ChatContext.js";
 import { AdminPage } from "./pages/AdminPage.js";
 import { AlbumsPage } from "./pages/AlbumsPage.js";
 import { CalendarPage } from "./pages/CalendarPage.js";
+import { ChatPage } from "./pages/ChatPage.js";
 import { FeedPage } from "./pages/FeedPage.js";
 import { InviteRegisterPage } from "./pages/InviteRegisterPage.js";
 import { LoginPage } from "./pages/LoginPage.js";
-import { PlaceholderTabPage } from "./pages/PlaceholderTabPage.js";
 import { ProfilePage } from "./pages/ProfilePage.js";
 import { SetupPage } from "./pages/SetupPage.js";
 
@@ -61,32 +61,19 @@ function AppRoutes() {
   }
 
   return (
-    <AppShell>
-      <Routes>
-        <Route path="/feed" element={<FeedPage />} />
-        <Route path="/albums" element={<AlbumsPage />} />
-        <Route path="/calendar" element={<CalendarPage />} />
-        <Route
-          path="/chat"
-          element={
-            <PlaceholderTabPage
-              title="가족 채팅"
-              stage="5단계"
-              description="전체 가족방과 여행·행사별 소그룹방에서 실시간으로 대화합니다."
-              features={[
-                "전체 가족방 자동 참여 및 소그룹방 개설",
-                "안 읽은 메시지 배지 및 오프라인 웹 푸시 알림",
-                "채팅에서 주고받은 사진·영상 피드/앨범 저장",
-              ]}
-              icon={<MessageCircle className="h-5 w-5" />}
-            />
-          }
-        />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/admin" element={<AdminPage />} />
-        <Route path="*" element={<Navigate to="/feed" replace />} />
-      </Routes>
-    </AppShell>
+    <ChatProvider>
+      <AppShell>
+        <Routes>
+          <Route path="/feed" element={<FeedPage />} />
+          <Route path="/albums" element={<AlbumsPage />} />
+          <Route path="/calendar" element={<CalendarPage />} />
+          <Route path="/chat" element={<ChatPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="*" element={<Navigate to="/feed" replace />} />
+        </Routes>
+      </AppShell>
+    </ChatProvider>
   );
 }
 

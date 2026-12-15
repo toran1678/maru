@@ -10,6 +10,7 @@ import {
   UserCircle2,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext.js";
+import { useChat } from "../context/ChatContext.js";
 import { MaruLogo } from "./MaruLogo.js";
 
 const NAV_ITEMS = [
@@ -22,6 +23,7 @@ const NAV_ITEMS = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, largeTextMode, toggleLargeTextMode } = useAuth();
+  const { totalUnread } = useChat();
 
   return (
     <div className="min-h-dvh bg-[#F6F3EC] text-[#191714]">
@@ -99,7 +101,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                       className="absolute top-0 h-[2px] w-8 bg-[#B84A24]"
                     />
                   )}
-                  <Icon className="h-5 w-5" />
+                  <div className="relative">
+                    <Icon className="h-5 w-5" />
+                    {to === "/chat" && totalUnread > 0 && (
+                      <span className="maru-tabular absolute -top-1.5 -right-3 flex min-w-4.5 items-center justify-center rounded-full bg-[#B84A24] px-1 text-[10px] leading-4 font-bold text-white">
+                        {totalUnread > 99 ? "99+" : totalUnread}
+                      </span>
+                    )}
+                  </div>
                   <span>{label}</span>
                 </>
               )}

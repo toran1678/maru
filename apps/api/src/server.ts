@@ -4,6 +4,7 @@ import { Server as SocketIOServer } from "socket.io";
 import { loadEnv } from "./config/env.js";
 import { createDb } from "./db/index.js";
 import { buildApp } from "./app.js";
+import { setupSocketServer, type ChatRealtimeHub } from "./lib/socket.js";
 import { createPushService } from "./services/push.js";
 import { startMediaWorker } from "./workers/media-processor.js";
 
@@ -18,11 +19,14 @@ async function start() {
   const { db, pool } = createDb(env.DATABASE_URL);
   const pushService = createPushService({ env, db });
   const mediaWorker = await startMediaWorker({ env, db, pushService });
+
+  let chatHub: ChatRealtimeHub | null = null;
   const app = await buildApp({
     env,
     db,
     enqueueMedia: mediaWorker.enqueueMedia,
     pushService,
+    getChatHub: () => chatHub,
   });
 
   const io = new SocketIOServer(app.server, {
@@ -32,9 +36,7 @@ async function start() {
     },
   });
 
-  io.on("connection", (socket) => {
-    app.log.debug({ socketId: socket.id }, "Socket connected");
-  });
+  chatHub = setupSocketServer(io, { env, db, logger: app.log });
 
   const shutdown = async (signal: string) => {
     app.log.info({ signal }, "Shutting down Maru API...");
