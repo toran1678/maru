@@ -1,12 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#f59e0b" />
+  <rect width="512" height="512" rx="104" fill="#B84A24" />
   <path
-    d="M256 112 108 232v168a24 24 0 0 0 24 24h248a24 24 0 0 0 24-24V232L256 112Z"
-    fill="#fffbeb"
+    d="M88 238 256 116l168 122"
+    fill="none"
+    stroke="#F6F3EC"
+    stroke-width="34"
+    stroke-linecap="round"
+    stroke-linejoin="round"
   />
   <path
-    d="M256 276c-28-28-72-20-72 20 0 36 72 78 72 78s72-42 72-78c0-40-44-48-72-20Z"
-    fill="#f59e0b"
+    d="M148 228v150h216V228"
+    fill="none"
+    stroke="#F6F3EC"
+    stroke-width="30"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M120 380h272"
+    fill="none"
+    stroke="#F6F3EC"
+    stroke-width="34"
+    stroke-linecap="round"
   />
 </svg>
-

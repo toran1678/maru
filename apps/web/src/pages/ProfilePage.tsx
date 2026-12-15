@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { LogOut, Shield, Type, UserCheck } from "lucide-react";
+import { ArrowRight, LogOut, Shield, Type } from "lucide-react";
 import type { AuthUser } from "@maru/shared";
 import { useAuth } from "../context/AuthContext.js";
 import { ApiError, apiFetch } from "../lib/api.js";
@@ -80,27 +80,29 @@ export function ProfilePage() {
   }
 
   return (
-    <div className="space-y-4">
-      <section className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-lg font-bold text-amber-800">
+    <div className="space-y-5" data-enter="">
+      <section className="maru-surface flex items-center justify-between gap-3 p-5">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] bg-[#F9EBE5] text-base font-bold text-[#843115]">
             {user.nickname.slice(0, 2)}
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold">{user.nickname}</h1>
-              <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-700">
-                {user.role === "admin" ? "가족 관리자" : "가족 구성원"}
+              <h1 className="truncate text-lg font-bold tracking-tight">
+                {user.nickname}
+              </h1>
+              <span className="shrink-0 rounded-[6px] bg-[#EFEAE0] px-2 py-0.5 text-[13px] font-medium text-[#191714]">
+                {user.role === "admin" ? "관리자" : "가족"}
               </span>
             </div>
-            <p className="text-sm text-stone-600">{user.name}</p>
+            <p className="truncate text-sm text-[#625C53]">{user.name}</p>
           </div>
         </div>
 
         <button
           type="button"
           onClick={() => void logout()}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-stone-200 px-3.5 text-sm font-semibold text-stone-700 hover:bg-stone-50"
+          className="maru-btn maru-btn-compact maru-btn-secondary shrink-0"
         >
           <LogOut className="h-4 w-4" />
           <span>로그아웃</span>
@@ -110,105 +112,96 @@ export function ProfilePage() {
       {user.role === "admin" && (
         <Link
           to="/admin"
-          className="flex min-h-14 items-center justify-between rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3.5 text-amber-950 transition hover:bg-amber-100"
+          className="maru-surface maru-card-link flex min-h-16 items-center justify-between gap-3 bg-[#F9EBE5]/60 px-5 py-4"
         >
           <div className="flex items-center gap-3">
-            <Shield className="h-5 w-5 text-amber-600" />
+            <Shield className="h-5 w-5 shrink-0 text-[#B84A24]" />
             <div>
-              <p className="font-bold">가족 초대 및 관리자 메뉴</p>
-              <p className="text-xs text-amber-800">
-                초대 링크 발급, 구성원 활성화/비활성화, 비밀번호 초기화
+              <p className="font-bold text-[#191714]">가족 초대 및 관리자 메뉴</p>
+              <p className="text-[13px] text-[#625C53]">
+                초대 링크 발급, 계정 활성화, 임시 비밀번호 설정
               </p>
             </div>
           </div>
-          <span className="text-sm font-bold text-amber-700">열기 →</span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-[#B84A24]" />
         </Link>
       )}
 
-      <section className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
+      <section className="maru-surface flex items-center justify-between gap-3 p-5">
         <div className="flex items-center gap-3">
-          <Type className="h-5 w-5 text-amber-600" />
+          <Type className="h-5 w-5 shrink-0 text-[#B84A24]" />
           <div>
             <p className="font-semibold">큰 글씨 모드</p>
-            <p className="text-xs text-stone-500">
-              화면 전체 글씨와 버튼 크기를 키웁니다
+            <p className="text-[13px] text-[#625C53]">
+              글자와 버튼 크기를 한 단계 키웁니다
             </p>
           </div>
         </div>
         <button
           type="button"
           onClick={() => void toggleLargeTextMode()}
-          className={`min-h-11 rounded-xl px-4 text-sm font-bold transition ${
-            largeTextMode
-              ? "bg-amber-500 text-white"
-              : "bg-stone-100 text-stone-700"
+          aria-pressed={largeTextMode}
+          className={`maru-btn maru-btn-compact shrink-0 ${
+            largeTextMode ? "maru-btn-primary" : "maru-btn-secondary"
           }`}
         >
           {largeTextMode ? "켜짐" : "꺼짐"}
         </button>
       </section>
 
-      <form
-        onSubmit={handleSaveProfile}
-        className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs"
-      >
-        <div className="flex items-center gap-2">
-          <UserCheck className="h-5 w-5 text-amber-600" />
-          <h2 className="text-base font-bold">기본 정보 수정</h2>
-        </div>
+      <form onSubmit={handleSaveProfile} className="maru-surface space-y-4 p-5">
+        <h2 className="text-base font-bold tracking-tight">기본 정보 수정</h2>
 
         {profileMsg && (
-          <div className="rounded-xl bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-800">
+          <div className="rounded-[10px] border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-900">
             {profileMsg}
           </div>
         )}
         {profileErr && (
-          <div className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">
+          <div className="rounded-[10px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-800">
             {profileErr}
           </div>
         )}
 
-        <label className="block space-y-1">
-          <span className="text-sm font-semibold text-stone-700">이름</span>
+        <label className="block space-y-1.5">
+          <span className="text-sm font-semibold">이름</span>
           <input
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="min-h-12 w-full rounded-xl border border-stone-300 px-3.5 text-base focus:border-amber-500 focus:outline-none"
+            className="maru-field"
           />
         </label>
 
-        <label className="block space-y-1">
-          <span className="text-sm font-semibold text-stone-700">
-            닉네임 (로그인 ID)
-          </span>
+        <label className="block space-y-1.5">
+          <span className="text-sm font-semibold">닉네임 (로그인 ID)</span>
           <input
             type="text"
             required
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
-            className="min-h-12 w-full rounded-xl border border-stone-300 px-3.5 text-base focus:border-amber-500 focus:outline-none"
+            className="maru-field"
           />
         </label>
 
-        <div className="space-y-2">
-          <label className="block space-y-1">
-            <span className="text-sm font-semibold text-stone-700">생일</span>
+        <div className="space-y-2.5">
+          <label className="block space-y-1.5">
+            <span className="text-sm font-semibold">생일</span>
             <input
               type="date"
               value={birthday}
               onChange={(e) => setBirthday(e.target.value)}
-              className="min-h-12 w-full rounded-xl border border-stone-300 px-3.5 text-base focus:border-amber-500 focus:outline-none"
+              className="maru-field maru-tabular"
             />
           </label>
           {birthday && (
-            <label className="flex items-center gap-2 text-sm text-stone-700">
+            <label className="flex min-h-11 items-center gap-2.5 text-sm">
               <input
                 type="checkbox"
                 checked={birthdayIsLunar}
                 onChange={(e) => setBirthdayIsLunar(e.target.checked)}
-                className="h-5 w-5 accent-amber-500"
+                className="h-5 w-5 accent-[#B84A24]"
               />
               <span>음력 생일입니다</span>
             </label>
@@ -218,63 +211,57 @@ export function ProfilePage() {
         <button
           type="submit"
           disabled={savingProfile}
-          className="min-h-12 w-full rounded-xl bg-stone-900 px-4 text-sm font-bold text-white transition hover:bg-stone-800 disabled:opacity-50"
+          className="maru-btn maru-btn-primary w-full"
         >
-          {savingProfile ? "저장 중..." : "정보 저장"}
+          {savingProfile ? "저장하는 중..." : "내 정보 저장하기"}
         </button>
       </form>
 
-      <form
-        onSubmit={handleChangePassword}
-        className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs"
-      >
-        <h2 className="text-base font-bold">비밀번호 / PIN 변경</h2>
+      <form onSubmit={handleChangePassword} className="maru-surface space-y-4 p-5">
+        <h2 className="text-base font-bold tracking-tight">비밀번호 · PIN 변경</h2>
 
         {pwMsg && (
-          <div className="rounded-xl bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-800">
+          <div className="rounded-[10px] border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-900">
             {pwMsg}
           </div>
         )}
         {pwErr && (
-          <div className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">
+          <div className="rounded-[10px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-800">
             {pwErr}
           </div>
         )}
 
-        <label className="block space-y-1">
-          <span className="text-sm font-semibold text-stone-700">현재 비밀번호</span>
+        <label className="block space-y-1.5">
+          <span className="text-sm font-semibold">현재 비밀번호</span>
           <input
             type="password"
             required
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            className="min-h-12 w-full rounded-xl border border-stone-300 px-3.5 text-base focus:border-amber-500 focus:outline-none"
+            className="maru-field"
           />
         </label>
 
-        <label className="block space-y-1">
-          <span className="text-sm font-semibold text-stone-700">
-            새 비밀번호 / PIN (4자 이상)
-          </span>
+        <label className="block space-y-1.5">
+          <span className="text-sm font-semibold">새 비밀번호 · PIN (4자 이상)</span>
           <input
             type="password"
             required
             minLength={4}
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className="min-h-12 w-full rounded-xl border border-stone-300 px-3.5 text-base focus:border-amber-500 focus:outline-none"
+            className="maru-field"
           />
         </label>
 
         <button
           type="submit"
           disabled={savingPw}
-          className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-sm font-bold text-stone-800 transition hover:bg-stone-50 disabled:opacity-50"
+          className="maru-btn maru-btn-secondary w-full"
         >
-          {savingPw ? "변경 중..." : "비밀번호 변경"}
+          {savingPw ? "변경하는 중..." : "비밀번호 변경하기"}
         </button>
       </form>
     </div>
   );
 }
-

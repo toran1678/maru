@@ -1,14 +1,14 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { AlertCircle, Home, Sparkles, Type } from "lucide-react";
 import type { AuthUser, InviteValidationResponse } from "@maru/shared";
+import { AuthLayout } from "../components/AuthLayout.js";
 import { useAuth } from "../context/AuthContext.js";
 import { ApiError, apiFetch } from "../lib/api.js";
 
 export function InviteRegisterPage() {
   const { code = "" } = useParams();
   const navigate = useNavigate();
-  const { setAuthenticatedUser, largeTextMode, toggleLargeTextMode } = useAuth();
+  const { setAuthenticatedUser } = useAuth();
 
   const [checking, setChecking] = useState(true);
   const [inviteInfo, setInviteInfo] = useState<InviteValidationResponse | null>(null);
@@ -58,164 +58,127 @@ export function InviteRegisterPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#faf8f5] px-4 py-8 text-stone-900">
-      <div className="mx-auto max-w-md space-y-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-sm">
-              <Home className="h-6 w-6" />
+    <AuthLayout
+      title="초대장으로 들어오기"
+      subtitle={`초대 코드 ${code.toUpperCase()} 확인 후 이름과 비밀번호를 정하면 바로 이용할 수 있습니다.`}
+    >
+      {checking ? (
+        <div className="maru-surface p-6 text-center text-[15px] text-[#625C53]">
+          초대 링크를 확인하고 있습니다...
+        </div>
+      ) : !inviteInfo?.valid ? (
+        <div className="maru-surface space-y-4 p-5">
+          <div className="space-y-1">
+            <h2 className="text-lg font-bold">사용할 수 없는 초대 링크입니다</h2>
+            <p className="text-[15px] text-[#625C53]">
+              {inviteInfo?.reason === "used"
+                ? "이미 다른 가족이 사용한 1회용 초대 링크입니다."
+                : inviteInfo?.reason === "expired"
+                  ? "유효 기간이 지난 초대 링크입니다. 가족 관리자에게 새 링크를 요청해 주세요."
+                  : "초대 코드를 찾을 수 없습니다. 링크 주소를 다시 확인해 주세요."}
+            </p>
+          </div>
+          <Link to="/login" className="maru-btn maru-btn-primary w-full">
+            로그인 화면으로 이동
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="maru-surface space-y-5 p-5">
+          {inviteInfo.note && (
+            <div className="maru-surface-alt px-3.5 py-2.5 text-sm font-medium text-[#191714]">
+              초대 메모: {inviteInfo.note}
             </div>
-            <div>
-              <h1 className="text-2xl font-bold">마루 가족 초대</h1>
-              <p className="text-sm text-stone-600">초대 코드: {code.toUpperCase()}</p>
+          )}
+
+          {error && (
+            <div
+              role="alert"
+              className="rounded-[10px] border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-800"
+            >
+              {error}
             </div>
+          )}
+
+          <label className="block space-y-1.5">
+            <span className="text-sm font-semibold">이름</span>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="예: 김영희"
+              className="maru-field"
+            />
+          </label>
+
+          <label className="block space-y-1.5">
+            <span className="text-sm font-semibold">
+              가족 안에서 부를 닉네임 (로그인 ID)
+            </span>
+            <input
+              type="text"
+              required
+              value={nickname}
+              onChange={(e) => setNickname(e.target.value)}
+              placeholder="예: 엄마, 아빠, 막내"
+              className="maru-field"
+            />
+          </label>
+
+          <label className="block space-y-1.5">
+            <span className="text-sm font-semibold">
+              비밀번호 또는 간편 PIN (4자 이상)
+            </span>
+            <input
+              type="password"
+              required
+              minLength={4}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="기억하기 쉬운 4자리 이상"
+              className="maru-field"
+            />
+          </label>
+
+          <div className="space-y-2.5">
+            <label className="block space-y-1.5">
+              <span className="text-sm font-semibold">생일 (선택)</span>
+              <input
+                type="date"
+                value={birthday}
+                onChange={(e) => setBirthday(e.target.value)}
+                className="maru-field maru-tabular"
+              />
+            </label>
+            {birthday && (
+              <label className="flex min-h-11 items-center gap-2.5 text-sm">
+                <input
+                  type="checkbox"
+                  checked={birthdayIsLunar}
+                  onChange={(e) => setBirthdayIsLunar(e.target.checked)}
+                  className="h-5 w-5 accent-[#B84A24]"
+                />
+                <span>음력 생일입니다</span>
+              </label>
+            )}
           </div>
 
           <button
-            type="button"
-            onClick={() => void toggleLargeTextMode()}
-            className={`inline-flex min-h-10 items-center gap-1 rounded-xl border px-3 text-xs font-semibold ${
-              largeTextMode
-                ? "border-amber-500 bg-amber-50 text-amber-800"
-                : "border-stone-200 bg-white text-stone-700"
-            }`}
+            type="submit"
+            disabled={submitting}
+            className="maru-btn maru-btn-primary w-full"
           >
-            <Type className="h-4 w-4" />
-            <span>{largeTextMode ? "기본" : "큰 글씨"}</span>
+            {submitting ? "가입 처리 중..." : "가입하고 입장하기"}
           </button>
-        </div>
 
-        {checking ? (
-          <div className="rounded-2xl border border-stone-200 bg-white p-6 text-center text-stone-600">
-            초대 링크를 확인하고 있습니다...
-          </div>
-        ) : !inviteInfo?.valid ? (
-          <div className="space-y-4 rounded-2xl border border-stone-200 bg-white p-6 text-center">
-            <AlertCircle className="mx-auto h-10 w-10 text-red-500" />
-            <div className="space-y-1">
-              <h2 className="text-lg font-bold">사용할 수 없는 초대 링크입니다</h2>
-              <p className="text-sm text-stone-600">
-                {inviteInfo?.reason === "used"
-                  ? "이미 다른 가족이 사용한 1회용 초대 링크입니다."
-                  : inviteInfo?.reason === "expired"
-                    ? "유효 기간이 지난 초대 링크입니다. 가족 관리자에게 새 링크를 요청해 주세요."
-                    : "초대 코드를 찾을 수 없습니다. 링크 주소를 다시 확인해 주세요."}
-              </p>
-            </div>
-            <Link
-              to="/login"
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-stone-900 px-4 font-semibold text-white"
-            >
-              이미 계정이 있다면 로그인하기
+          <p className="text-center text-sm text-[#625C53]">
+            이미 계정이 있다면{" "}
+            <Link to="/login" className="font-semibold text-[#B84A24] underline">
+              로그인하기
             </Link>
-          </div>
-        ) : (
-          <form
-            onSubmit={handleSubmit}
-            className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs"
-          >
-            <div className="flex items-start gap-2.5 rounded-xl bg-amber-50 p-3.5 text-sm text-amber-900">
-              <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-              <div>
-                <p className="font-semibold">
-                  우리 가족 프라이빗 공간에 오신 것을 환영합니다!
-                </p>
-                {inviteInfo.note && (
-                  <p className="mt-0.5 text-amber-800">초대 메모: {inviteInfo.note}</p>
-                )}
-              </div>
-            </div>
-
-            {error && (
-              <div className="rounded-xl bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700">
-                {error}
-              </div>
-            )}
-
-            <label className="block space-y-1.5">
-              <span className="text-sm font-semibold text-stone-700">이름</span>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="예: 김영희"
-                className="min-h-12 w-full rounded-xl border border-stone-300 px-3.5 text-base focus:border-amber-500 focus:outline-none"
-              />
-            </label>
-
-            <label className="block space-y-1.5">
-              <span className="text-sm font-semibold text-stone-700">
-                가족 안에서 부를 닉네임 (로그인 ID)
-              </span>
-              <input
-                type="text"
-                required
-                value={nickname}
-                onChange={(e) => setNickname(e.target.value)}
-                placeholder="예: 엄마, 아빠, 막내"
-                className="min-h-12 w-full rounded-xl border border-stone-300 px-3.5 text-base focus:border-amber-500 focus:outline-none"
-              />
-            </label>
-
-            <label className="block space-y-1.5">
-              <span className="text-sm font-semibold text-stone-700">
-                비밀번호 또는 간편 숫자 PIN (4자 이상)
-              </span>
-              <input
-                type="password"
-                required
-                minLength={4}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="기억하기 쉬운 4자리 이상"
-                className="min-h-12 w-full rounded-xl border border-stone-300 px-3.5 text-base focus:border-amber-500 focus:outline-none"
-              />
-            </label>
-
-            <div className="space-y-2">
-              <label className="block space-y-1.5">
-                <span className="text-sm font-semibold text-stone-700">
-                  생일 (선택)
-                </span>
-                <input
-                  type="date"
-                  value={birthday}
-                  onChange={(e) => setBirthday(e.target.value)}
-                  className="min-h-12 w-full rounded-xl border border-stone-300 px-3.5 text-base focus:border-amber-500 focus:outline-none"
-                />
-              </label>
-              {birthday && (
-                <label className="flex items-center gap-2 text-sm text-stone-700">
-                  <input
-                    type="checkbox"
-                    checked={birthdayIsLunar}
-                    onChange={(e) => setBirthdayIsLunar(e.target.checked)}
-                    className="h-5 w-5 rounded border-stone-300 accent-amber-500"
-                  />
-                  <span>음력 생일입니다</span>
-                </label>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="min-h-13 w-full rounded-xl bg-amber-500 px-4 text-base font-bold text-white shadow-xs transition hover:bg-amber-600 disabled:opacity-50"
-            >
-              {submitting ? "가입 중..." : "가입하고 입장하기"}
-            </button>
-
-            <p className="text-center text-sm text-stone-600">
-              이미 계정이 있으신가요?{" "}
-              <Link to="/login" className="font-semibold text-amber-700 underline">
-                로그인하기
-              </Link>
-            </p>
-          </form>
-        )}
-      </div>
-    </div>
+          </p>
+        </form>
+      )}
+    </AuthLayout>
   );
 }
-

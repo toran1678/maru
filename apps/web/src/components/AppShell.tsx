@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
-import { NavLink, Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import {
   CalendarHeart,
-  Home,
   Images,
   MessageCircle,
   Newspaper,
@@ -11,6 +10,7 @@ import {
   UserCircle2,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext.js";
+import { MaruLogo } from "./MaruLogo.js";
 
 const NAV_ITEMS = [
   { to: "/feed", label: "피드", icon: Newspaper },
@@ -24,31 +24,34 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { user, largeTextMode, toggleLargeTextMode } = useAuth();
 
   return (
-    <div className="min-h-dvh bg-[#faf8f5] text-stone-900">
-      <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-[#faf8f5]/95 backdrop-blur">
-        <div className="mx-auto flex h-15 max-w-lg items-center justify-between px-4">
-          <Link to="/feed" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
-              <Home className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="text-lg font-bold tracking-tight">마루</span>
-              <span className="ml-1.5 text-xs font-medium text-stone-500">
-                우리 가족
-              </span>
-            </div>
+    <div className="min-h-dvh bg-[#F6F3EC] text-[#191714]">
+      <a
+        href="#app-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-4 focus:z-50 focus:rounded-[10px] focus:bg-[#B84A24] focus:px-3.5 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        본문으로 바로가기
+      </a>
+
+      <header className="sticky top-0 z-30 border-b border-[#191714]/12 bg-[#F6F3EC]">
+        <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-5">
+          <Link
+            to="/feed"
+            className="flex min-h-11 items-center gap-2.5 pr-2"
+          >
+            <MaruLogo size={32} />
+            <span className="text-[19px] font-bold tracking-tight">마루</span>
           </Link>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => void toggleLargeTextMode()}
-              className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
-                largeTextMode
-                  ? "border-amber-500 bg-amber-50 text-amber-800"
-                  : "border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
-              }`}
               aria-pressed={largeTextMode}
+              className={`maru-btn maru-btn-compact ${
+                largeTextMode
+                  ? "border-[#B84A24] bg-[#F9EBE5] text-[#843115]"
+                  : "maru-btn-secondary"
+              }`}
             >
               <Type className="h-4 w-4" />
               <span>{largeTextMode ? "기본 글씨" : "큰 글씨"}</span>
@@ -57,9 +60,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             {user?.role === "admin" && (
               <Link
                 to="/admin"
-                className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-stone-200 bg-white px-3 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+                className="maru-btn maru-btn-compact maru-btn-secondary"
               >
-                <Shield className="h-4 w-4 text-amber-600" />
+                <Shield className="h-4 w-4 text-[#B84A24]" />
                 <span>관리</span>
               </Link>
             )}
@@ -67,11 +70,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-lg px-4 pt-4 pb-24">{children}</main>
+      <main id="app-main" className="mx-auto max-w-lg px-5 pt-5 pb-28">
+        {children}
+      </main>
 
       <nav
         aria-label="주 메뉴"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-[#191714]/12 bg-white pb-[env(safe-area-inset-bottom)]"
       >
         <div className="mx-auto grid max-w-lg grid-cols-5">
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
@@ -79,15 +84,25 @@ export function AppShell({ children }: { children: ReactNode }) {
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex min-h-15 flex-col items-center justify-center gap-1 py-2 text-xs font-medium transition ${
+                `relative flex min-h-16 flex-col items-center justify-center gap-1 py-2 text-[13px] font-medium transition-colors ${
                   isActive
-                    ? "text-amber-600"
-                    : "text-stone-500 hover:text-stone-800"
+                    ? "font-semibold text-[#B84A24]"
+                    : "text-[#625C53] hover:text-[#191714]"
                 }`
               }
             >
-              <Icon className="h-5 w-5" />
-              <span>{label}</span>
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0 h-[2px] w-8 bg-[#B84A24]"
+                    />
+                  )}
+                  <Icon className="h-5 w-5" />
+                  <span>{label}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </div>
@@ -95,4 +110,3 @@ export function AppShell({ children }: { children: ReactNode }) {
     </div>
   );
 }
-

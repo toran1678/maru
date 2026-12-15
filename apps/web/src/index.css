@@ -1,14 +1,197 @@
 @import "tailwindcss";
 
+:root {
+  --maru-ground: #f6f3ec;
+  --maru-surface: #ffffff;
+  --maru-surface-alt: #efeae0;
+  --maru-ink: #191714;
+  --maru-muted: #625c53;
+  --maru-line: rgba(25, 23, 20, 0.12);
+  --maru-line-strong: rgba(25, 23, 20, 0.24);
+  --maru-accent: #b84a24;
+  --maru-accent-hover: #9a3c1c;
+  --maru-accent-soft: #f9ebe5;
+  --maru-accent-ink: #843115;
+
+  --r-lg: 14px;
+  --r-md: 10px;
+  --r-btn: 10px;
+
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @layer base {
   html {
     font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
       "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     font-size: 16px;
+    color: var(--maru-ink);
+    background-color: var(--maru-ground);
     -webkit-tap-highlight-color: transparent;
   }
 
   html[data-large-text="true"] {
     font-size: 19px;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--maru-ground);
+    color: var(--maru-ink);
+    line-height: 1.55;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--maru-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Single unified component & motion system */
+.maru-surface {
+  background-color: var(--maru-surface);
+  border: 1px solid var(--maru-line);
+  border-radius: var(--r-lg);
+}
+
+.maru-surface-alt {
+  background-color: var(--maru-surface-alt);
+  border: 1px solid var(--maru-line);
+  border-radius: var(--r-md);
+}
+
+.maru-field {
+  min-height: 48px;
+  width: 100%;
+  border: 1px solid var(--maru-line-strong);
+  border-radius: var(--r-md);
+  background-color: var(--maru-surface);
+  color: var(--maru-ink);
+  padding: 0 14px;
+  font-size: 1rem;
+  transition: border-color 140ms var(--ease-ui), box-shadow 140ms var(--ease-ui);
+}
+
+.maru-field::placeholder {
+  color: #8a8378;
+}
+
+.maru-field:focus {
+  outline: none;
+  border-color: var(--maru-accent);
+  box-shadow: 0 0 0 3px rgba(184, 74, 36, 0.14);
+}
+
+.maru-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: var(--r-btn);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 120ms var(--ease-ui),
+    background-color 150ms var(--ease-ui),
+    border-color 150ms var(--ease-ui),
+    color 150ms var(--ease-ui);
+}
+
+.maru-btn-compact {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 0.875rem;
+}
+
+.maru-btn-primary {
+  background-color: var(--maru-accent);
+  color: #ffffff;
+  border: 1px solid transparent;
+}
+
+.maru-btn-secondary {
+  background-color: var(--maru-surface);
+  color: var(--maru-ink);
+  border: 1px solid var(--maru-line-strong);
+}
+
+.maru-btn-danger {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .maru-btn:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+  .maru-btn-primary:not(:disabled):hover {
+    background-color: var(--maru-accent-hover);
+  }
+  .maru-btn-secondary:not(:disabled):hover {
+    background-color: var(--maru-surface-alt);
+    border-color: rgba(25, 23, 20, 0.34);
+  }
+  .maru-btn-danger:not(:disabled):hover {
+    background-color: #fee2e2;
+  }
+  .maru-card-link:hover {
+    transform: translateY(-2px);
+    border-color: rgba(25, 23, 20, 0.26);
+  }
+}
+
+.maru-btn:not(:disabled):active {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: 90ms;
+}
+
+.maru-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.maru-card-link {
+  transition:
+    transform 180ms var(--ease-ui),
+    border-color 180ms var(--ease-ui),
+    background-color 180ms var(--ease-ui);
+}
+
+.maru-rows > * + * {
+  border-top: 1px solid var(--maru-line);
+}
+
+.maru-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes maru-enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[data-enter] {
+  animation: maru-enter-up 420ms var(--ease-enter) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-enter] {
+    animation: none;
+  }
+  .maru-btn,
+  .maru-card-link,
+  .maru-field {
+    transition: none;
   }
 }
