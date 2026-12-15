@@ -310,3 +310,67 @@ export interface AlbumsResponse {
   nextCursor: string | null;
   periods: AlbumPeriodSummary[];
 }
+
+// ==========================================
+// Calendar Events & Web Push (Step 4)
+// ==========================================
+
+export const CreateEventSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(1, "일정 제목을 입력해 주세요.")
+    .max(100, "제목은 100자 이하로 입력해 주세요."),
+  description: z.string().trim().max(1000).nullable().optional(),
+  startAt: z.string().datetime({ offset: true }),
+  endAt: z.string().datetime({ offset: true }).nullable().optional(),
+  isAllDay: z.boolean().default(true),
+  recurrence: z.enum(EVENT_RECURRENCES).default("none"),
+  calendarType: z.enum(CALENDAR_TYPES).default("solar"),
+  isLeapMonth: z.boolean().default(false),
+  eventType: z.enum(EVENT_TYPES).default("general"),
+});
+export type CreateEventInput = z.infer<typeof CreateEventSchema>;
+
+export const UpdateEventSchema = CreateEventSchema.partial();
+export type UpdateEventInput = z.infer<typeof UpdateEventSchema>;
+
+export interface CalendarOccurrence {
+  id: string;
+  source: "event" | "user_birthday";
+  eventId: string | null;
+  title: string;
+  description: string | null;
+  occurrenceDate: string; // YYYY-MM-DD (solar KST)
+  startAt: string;
+  endAt: string | null;
+  isAllDay: boolean;
+  recurrence: EventRecurrence;
+  calendarType: CalendarType;
+  isLeapMonth: boolean;
+  lunarDateLabel: string | null;
+  eventType: EventType;
+  dDay: number;
+  createdBy: { id: string; nickname: string; name: string } | null;
+  canEdit: boolean;
+}
+
+export interface CalendarEventsResponse {
+  occurrences: CalendarOccurrence[];
+  upcoming: CalendarOccurrence[];
+}
+
+export const PushSubscriptionSchema = z.object({
+  endpoint: z.string().url("유효한 푸시 엔드포인트가 아닙니다."),
+  keys: z.object({
+    p256dh: z.string().min(1),
+    auth: z.string().min(1),
+  }),
+});
+export type PushSubscriptionInput = z.infer<typeof PushSubscriptionSchema>;
+
+export interface PushStatusResponse {
+  configured: boolean;
+  vapidPublicKey: string | null;
+  subscriptionCount: number;
+}

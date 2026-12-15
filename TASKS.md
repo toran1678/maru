@@ -52,22 +52,22 @@
 
 ---
 
-## 4단계: 공유 캘린더(양/음력) & PWA / Web Push 🚧 다음 진행
+## 4단계: 공유 캘린더(양/음력) & PWA / Web Push ✅ 완료
 
 ### Backend (`apps/api`)
-- [ ] 양/음력 변환 유틸 (`korean-lunar-calendar`) 및 연간 반복·D-Day 계산 로직
-- [ ] `events` CRUD API (가족 생일 자동 포함 옵션)
-- [ ] `web-push` VAPID 발송 모듈 + `push_subscriptions` 등록/해제 API
-- [ ] 새 글, 댓글/반응 시 푸시 발송 트리거 & `D-3` / `당일` 기념일 일일 스케줄러
+- [x] 양/음력 변환 유틸 (`korean-lunar-calendar`) 및 연간 반복·D-Day 계산 로직
+- [x] `events` CRUD API (가족 생일 자동 포함 옵션)
+- [x] `web-push` VAPID 발송 모듈 + `push_subscriptions` 등록/해제 API
+- [x] 새 글, 댓글/반응 시 푸시 발송 트리거 & `D-3` / `당일` 기념일 일일 스케줄러
 
 ### Frontend (`apps/web`)
-- [ ] 월간/주간 공유 캘린더 UI + 다가오는 기념일 `D-Day` 배너
-- [ ] 일정/기념일 등록 폼 (양력/음력/윤달/매년 반복 선택)
-- [ ] Service Worker 커스텀 푸시 수신/클릭 이동(`injectManifest` 전환) & 알림 권한/종류별 On/Off UI
+- [x] 월간/주간 공유 캘린더 UI + 다가오는 기념일 `D-Day` 배너
+- [x] 일정/기념일 등록 폼 (양력/음력/윤달/매년 반복 선택)
+- [x] Service Worker 커스텀 푸시 수신/클릭 이동(`injectManifest` 전환) & 알림 권한/종류별 On/Off UI
 
 ---
 
-## 5단계: 실시간 가족 채팅
+## 5단계: 실시간 가족 채팅 🚧 다음 진행
 
 ### Backend (`apps/api`)
 - [ ] Socket.IO 인증 핸드셰이크 및 방 조인/메시지 브로드캐스트

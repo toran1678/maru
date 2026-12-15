@@ -10,16 +10,21 @@ import type { AppEnv } from "./config/env.js";
 import type { Database } from "./db/index.js";
 import { registerAdminRoutes } from "./routes/admin.js";
 import { HttpError, registerAuthRoutes } from "./routes/auth.js";
+import { registerEventRoutes } from "./routes/events.js";
 import { registerMediaRoutes } from "./routes/media.js";
 import { registerPostRoutes } from "./routes/posts.js";
+import { registerPushRoutes } from "./routes/push.js";
+import { createPushService, type PushService } from "./services/push.js";
 import type { EnqueueMediaFn } from "./workers/media-processor.js";
 
 export async function buildApp(deps: {
   env: AppEnv;
   db: Database;
   enqueueMedia?: EnqueueMediaFn;
+  pushService?: PushService;
 }) {
   const { env, db } = deps;
+  const pushService = deps.pushService ?? createPushService({ env, db });
 
   const app = Fastify({
     logger: {
@@ -104,7 +109,9 @@ export async function buildApp(deps: {
   await registerAuthRoutes(app, deps);
   await registerAdminRoutes(app, deps);
   await registerMediaRoutes(app, deps);
-  await registerPostRoutes(app, deps);
+  await registerPostRoutes(app, { ...deps, pushService });
+  await registerEventRoutes(app, deps);
+  await registerPushRoutes(app, { ...deps, pushService });
 
   return app;
 }

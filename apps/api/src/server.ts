@@ -4,6 +4,7 @@ import { Server as SocketIOServer } from "socket.io";
 import { loadEnv } from "./config/env.js";
 import { createDb } from "./db/index.js";
 import { buildApp } from "./app.js";
+import { createPushService } from "./services/push.js";
 import { startMediaWorker } from "./workers/media-processor.js";
 
 async function start() {
@@ -15,11 +16,13 @@ async function start() {
   await mkdir(path.join(env.MEDIA_ROOT, "tmp"), { recursive: true });
 
   const { db, pool } = createDb(env.DATABASE_URL);
-  const mediaWorker = await startMediaWorker({ env, db });
+  const pushService = createPushService({ env, db });
+  const mediaWorker = await startMediaWorker({ env, db, pushService });
   const app = await buildApp({
     env,
     db,
     enqueueMedia: mediaWorker.enqueueMedia,
+    pushService,
   });
 
   const io = new SocketIOServer(app.server, {

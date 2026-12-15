@@ -1,9 +1,10 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import { CalendarHeart, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { AppShell } from "./components/AppShell.js";
 import { AuthProvider, useAuth } from "./context/AuthContext.js";
 import { AdminPage } from "./pages/AdminPage.js";
 import { AlbumsPage } from "./pages/AlbumsPage.js";
+import { CalendarPage } from "./pages/CalendarPage.js";
 import { FeedPage } from "./pages/FeedPage.js";
 import { InviteRegisterPage } from "./pages/InviteRegisterPage.js";
 import { LoginPage } from "./pages/LoginPage.js";
@@ -64,22 +65,7 @@ function AppRoutes() {
       <Routes>
         <Route path="/feed" element={<FeedPage />} />
         <Route path="/albums" element={<AlbumsPage />} />
-        <Route
-          path="/calendar"
-          element={
-            <PlaceholderTabPage
-              title="공유 캘린더"
-              stage="4단계"
-              description="가족 모임과 양력·음력 생일, 기념일을 함께 기록합니다."
-              features={[
-                "월간·주간 일정 조회 및 등록",
-                "음력·윤달 생일 매년 자동 변환 및 D-Day 표시",
-                "다가오는 기념일 D-3 · 당일 웹 푸시 알림",
-              ]}
-              icon={<CalendarHeart className="h-5 w-5" />}
-            />
-          }
-        />
+        <Route path="/calendar" element={<CalendarPage />} />
         <Route
           path="/chat"
           element={

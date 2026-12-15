@@ -10,10 +10,12 @@ import type { AppEnv } from "../config/env.js";
 import type { Database } from "../db/index.js";
 import { media } from "../db/schema.js";
 import { safeResolveMediaPath } from "../lib/media-files.js";
+import type { PushService } from "../services/push.js";
 
 const execFileAsync = promisify(execFile);
 
 export const MEDIA_QUEUE_NAME = "media-process";
+export const EVENT_REMINDER_QUEUE_NAME = "event-reminders";
 
 let ffmpegAvailablePromise: Promise<boolean> | null = null;
 
@@ -266,8 +268,9 @@ export async function startMediaWorker(deps: {
   env: AppEnv;
   db: Database;
   logger?: FastifyBaseLogger;
+  pushService?: PushService;
 }) {
-  const { env, db, logger } = deps;
+  const { env, db, logger, pushService } = deps;
   const boss = new PgBoss({
     connectionString: env.DATABASE_URL,
   });
@@ -289,6 +292,19 @@ export async function startMediaWorker(deps: {
       }
     }
   });
+
+  if (pushService) {
+    await boss.createQueue(EVENT_REMINDER_QUEUE_NAME);
+    await boss.schedule(
+      EVENT_REMINDER_QUEUE_NAME,
+      "0 9 * * *",
+      {},
+      { tz: "Asia/Seoul" }
+    );
+    await boss.work(EVENT_REMINDER_QUEUE_NAME, async () => {
+      await pushService.sendUpcomingEventReminders();
+    });
+  }
 
   const enqueueMedia: EnqueueMediaFn = async (mediaId: string) => {
     await boss.send(MEDIA_QUEUE_NAME, { mediaId });

@@ -34,6 +34,7 @@ import type { Database } from "../db/index.js";
 import { comments, media, posts, reactions, users } from "../db/schema.js";
 import { createAuthGuards } from "../lib/auth-middleware.js";
 import { deleteMediaFilesForRows, serializeMediaItem } from "../lib/media-files.js";
+import type { PushService } from "../services/push.js";
 
 function getKstMonthRange(year: number, month?: number) {
   if (month !== undefined) {
@@ -168,9 +169,9 @@ async function hydratePosts(
 
 export async function registerPostRoutes(
   app: FastifyInstance,
-  deps: { env: AppEnv; db: Database }
+  deps: { env: AppEnv; db: Database; pushService?: PushService }
 ) {
-  const { env, db } = deps;
+  const { env, db, pushService } = deps;
   const { requireAuth, requireAdmin } = createAuthGuards(deps);
 
   app.get<{ Reply: { members: FamilyAuthorItem[] } }>(
@@ -313,6 +314,19 @@ export async function registerPostRoutes(
     });
 
     const [hydrated] = await hydratePosts(db, [createdPost], currentUser.id);
+    if (pushService) {
+      const preview = input.content
+        ? input.content.slice(0, 60)
+        : `사진·영상 ${input.mediaIds.length}개`;
+      void pushService
+        .notifyAllExcept(currentUser.id, "posts", {
+          title: `${currentUser.nickname}님이 새 소식을 올렸어요`,
+          body: preview,
+          url: "/feed",
+          tag: `maru-post-${createdPost.id}`,
+        })
+        .catch(() => {});
+    }
     return reply.code(201).send({ post: hydrated });
   });
 
@@ -443,7 +457,7 @@ export async function registerPostRoutes(
       const currentUser = request.currentUser!;
 
       const [postRow] = await db
-        .select({ id: posts.id })
+        .select({ id: posts.id, authorId: posts.authorId })
         .from(posts)
         .where(eq(posts.id, postId))
         .limit(1);
@@ -453,6 +467,7 @@ export async function registerPostRoutes(
       }
 
       let resolvedParentId: string | null = null;
+      let parentAuthorId: string | null = null;
       if (input.parentId) {
         const [parentComment] = await db
           .select()
@@ -464,6 +479,7 @@ export async function registerPostRoutes(
         }
         // Keep threads 1-level deep
         resolvedParentId = parentComment.parentId ?? parentComment.id;
+        parentAuthorId = parentComment.authorId;
       }
 
       const [created] = await db
@@ -491,6 +507,24 @@ export async function registerPostRoutes(
           role: currentUser.role,
         },
       };
+
+      if (pushService) {
+        const targets = new Set<string>();
+        if (postRow.authorId !== currentUser.id) targets.add(postRow.authorId);
+        if (parentAuthorId && parentAuthorId !== currentUser.id) {
+          targets.add(parentAuthorId);
+        }
+        if (targets.size > 0) {
+          void pushService
+            .sendToUsers(Array.from(targets), "comments", {
+              title: `${currentUser.nickname}님이 댓글을 남겼어요`,
+              body: input.content.slice(0, 80),
+              url: "/feed",
+              tag: `maru-comment-${postId}`,
+            })
+            .catch(() => {});
+        }
+      }
 
       return reply.code(201).send({ comment: item });
     }
@@ -529,7 +563,7 @@ export async function registerPostRoutes(
       const currentUser = request.currentUser!;
 
       const [postRow] = await db
-        .select({ id: posts.id })
+        .select({ id: posts.id, authorId: posts.authorId })
         .from(posts)
         .where(eq(posts.id, postId))
         .limit(1);
@@ -558,6 +592,17 @@ export async function registerPostRoutes(
           userId: currentUser.id,
           emoji: input.emoji as ReactionKey,
         });
+
+        if (pushService && postRow.authorId !== currentUser.id) {
+          void pushService
+            .sendToUsers([postRow.authorId], "comments", {
+              title: `${currentUser.nickname}님이 공감을 눌렀어요`,
+              body: "가족 피드에서 확인해 보세요.",
+              url: "/feed",
+              tag: `maru-reaction-${postId}`,
+            })
+            .catch(() => {});
+        }
       }
 
       const updatedRows = await db

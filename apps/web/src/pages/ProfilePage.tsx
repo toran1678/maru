@@ -1,9 +1,15 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, LogOut, Shield, Type } from "lucide-react";
-import type { AuthUser } from "@maru/shared";
+import { ArrowRight, Bell, LogOut, Shield, Type } from "lucide-react";
+import type { AuthUser, PushPreferences, PushStatusResponse } from "@maru/shared";
 import { useAuth } from "../context/AuthContext.js";
 import { ApiError, apiFetch } from "../lib/api.js";
+import {
+  getActivePushSubscription,
+  isPushSupported,
+  subscribeDeviceToPush,
+  unsubscribeDeviceFromPush,
+} from "../lib/push.js";
 
 export function ProfilePage() {
   const { user, setAuthenticatedUser, largeTextMode, toggleLargeTextMode, logout } =
@@ -25,7 +31,64 @@ export function ProfilePage() {
   const [pwMsg, setPwMsg] = useState<string | null>(null);
   const [pwErr, setPwErr] = useState<string | null>(null);
 
+  const [pushStatus, setPushStatus] = useState<PushStatusResponse | null>(null);
+  const [deviceSubscribed, setDeviceSubscribed] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushMsg, setPushMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    apiFetch<PushStatusResponse>("/api/push/status")
+      .then((res) => setPushStatus(res))
+      .catch(() => {});
+
+    getActivePushSubscription()
+      .then((sub) => setDeviceSubscribed(Boolean(sub)))
+      .catch(() => {});
+  }, []);
+
   if (!user) return null;
+
+  async function handleToggleDevicePush() {
+    if (!pushStatus?.vapidPublicKey) return;
+    setPushBusy(true);
+    setPushMsg(null);
+    try {
+      if (deviceSubscribed) {
+        await unsubscribeDeviceFromPush();
+        setDeviceSubscribed(false);
+        setPushMsg("이 기기의 웹 푸시 알림을 껐습니다.");
+      } else {
+        await subscribeDeviceToPush(pushStatus.vapidPublicKey);
+        setDeviceSubscribed(true);
+        setPushMsg("이 기기에서 가족 알림을 받도록 설정했습니다.");
+      }
+    } catch (err) {
+      setPushMsg(
+        err instanceof Error ? err.message : "알림 설정을 변경하지 못했습니다."
+      );
+    } finally {
+      setPushBusy(false);
+    }
+  }
+
+  async function handleTogglePushPref(key: keyof PushPreferences) {
+    if (!user) return;
+    const nextPrefs: PushPreferences = {
+      ...user.pushPreferences,
+      [key]: !user.pushPreferences[key],
+    };
+    setAuthenticatedUser({ ...user, pushPreferences: nextPrefs });
+    try {
+      const res = await apiFetch<{ user: AuthUser }>("/api/auth/me", {
+        method: "PATCH",
+        body: JSON.stringify({ pushPreferences: nextPrefs }),
+      });
+      setAuthenticatedUser(res.user);
+    } catch {
+      // Revert on failure
+      setAuthenticatedUser(user);
+    }
+  }
 
   async function handleSaveProfile(e: FormEvent) {
     e.preventDefault();
@@ -147,6 +210,75 @@ export function ProfilePage() {
         >
           {largeTextMode ? "켜짐" : "꺼짐"}
         </button>
+      </section>
+
+      <section className="maru-surface overflow-hidden">
+        <div className="flex items-center justify-between gap-3 p-5">
+          <div className="flex items-center gap-3">
+            <Bell className="h-5 w-5 shrink-0 text-[#B84A24]" />
+            <div>
+              <p className="font-semibold">푸시 알림 받기</p>
+              <p className="text-[13px] text-[#625C53]">
+                {!isPushSupported()
+                  ? "현재 브라우저에서 웹 푸시를 지원하지 않습니다"
+                  : pushStatus && !pushStatus.configured
+                    ? "서버에 VAPID 키가 아직 설정되지 않았습니다"
+                    : deviceSubscribed
+                      ? "이 기기에서 알림을 받고 있습니다"
+                      : "새 소식·댓글·기념일 알림을 받아보세요"}
+              </p>
+            </div>
+          </div>
+          {isPushSupported() && pushStatus?.configured && (
+            <button
+              type="button"
+              disabled={pushBusy}
+              onClick={() => void handleToggleDevicePush()}
+              className={`maru-btn maru-btn-compact shrink-0 ${
+                deviceSubscribed ? "maru-btn-primary" : "maru-btn-secondary"
+              }`}
+            >
+              {pushBusy ? "처리 중" : deviceSubscribed ? "알림 켜짐" : "알림 켜기"}
+            </button>
+          )}
+        </div>
+
+        {pushMsg && (
+          <div className="border-t border-[#191714]/10 bg-[#F9EBE5]/60 px-5 py-2.5 text-sm font-medium text-[#843115]">
+            {pushMsg}
+          </div>
+        )}
+
+        <div className="maru-rows border-t border-[#191714]/12">
+          {(
+            [
+              ["posts", "새 게시글 알림"],
+              ["comments", "내 글 댓글 · 공감 알림"],
+              ["events", "기념일 · 생일 (D-3 / 당일)"],
+              ["chat", "가족 채팅 메시지 알림"],
+            ] as Array<[keyof PushPreferences, string]>
+          ).map(([key, label]) => {
+            const enabled = user.pushPreferences[key];
+            return (
+              <div
+                key={key}
+                className="flex items-center justify-between px-5 py-3.5"
+              >
+                <span className="text-[15px]">{label}</span>
+                <button
+                  type="button"
+                  onClick={() => void handleTogglePushPref(key)}
+                  aria-pressed={enabled}
+                  className={`maru-btn maru-btn-compact min-h-10 ${
+                    enabled ? "maru-btn-primary" : "maru-btn-secondary"
+                  }`}
+                >
+                  {enabled ? "받음" : "끔"}
+                </button>
+              </div>
+            );
+          })}
+        </div>
       </section>
 
       <form onSubmit={handleSaveProfile} className="maru-surface space-y-4 p-5">
