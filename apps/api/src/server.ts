@@ -1,0 +1,48 @@
+import { mkdir } from "node:fs/promises";
+import path from "node:path";
+import { Server as SocketIOServer } from "socket.io";
+import { loadEnv } from "./config/env.js";
+import { createDb } from "./db/index.js";
+import { buildApp } from "./app.js";
+
+async function start() {
+  const env = loadEnv();
+
+  await mkdir(path.join(env.MEDIA_ROOT, "originals"), { recursive: true });
+  await mkdir(path.join(env.MEDIA_ROOT, "thumbnails"), { recursive: true });
+  await mkdir(path.join(env.MEDIA_ROOT, "processed"), { recursive: true });
+  await mkdir(path.join(env.MEDIA_ROOT, "tmp"), { recursive: true });
+
+  const { db, pool } = createDb(env.DATABASE_URL);
+  const app = await buildApp({ env, db });
+
+  const io = new SocketIOServer(app.server, {
+    cors: {
+      origin: env.APP_ORIGIN,
+      credentials: true,
+    },
+  });
+
+  io.on("connection", (socket) => {
+    app.log.debug({ socketId: socket.id }, "Socket connected");
+  });
+
+  const shutdown = async (signal: string) => {
+    app.log.info({ signal }, "Shutting down Maru API...");
+    io.close();
+    await app.close();
+    await pool.end();
+    process.exit(0);
+  };
+
+  process.on("SIGINT", () => void shutdown("SIGINT"));
+  process.on("SIGTERM", () => void shutdown("SIGTERM"));
+
+  await app.listen({ port: env.API_PORT, host: env.API_HOST });
+}
+
+start().catch((err) => {
+  console.error("Failed to start Maru API:", err);
+  process.exit(1);
+});
+

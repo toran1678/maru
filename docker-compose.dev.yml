@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: maru-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-maru}
+      POSTGRES_USER: ${POSTGRES_USER:-maru}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_strong_db_password}
+      TZ: Asia/Seoul
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - maru_pg_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-maru} -d ${POSTGRES_DB:-maru}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  maru_pg_dev:
+

@@ -1,0 +1,28 @@
+:80 {
+	encode gzip zstd
+
+	# 검색 엔진 크롤링 및 색인 차단 (Privacy by Default)
+	header {
+		X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	# API & 인증된 미디어 스트리밍 프록시
+	handle /api/* {
+		reverse_proxy api:4000
+	}
+
+	# Socket.IO 실시간 채팅 프록시
+	handle /socket.io/* {
+		reverse_proxy api:4000
+	}
+
+	# 정적 프론트엔드 (PWA) + SPA fallback
+	handle {
+		root * /srv/web
+		try_files {path} /index.html
+		file_server
+	}
+}
+

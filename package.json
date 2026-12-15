@@ -1,0 +1,23 @@
+{
+  "name": "maru",
+  "version": "0.1.0",
+  "private": true,
+  "description": "우리 가족만을 위한 프라이빗 커뮤니티 & 추억 아카이브",
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev:db": "docker compose -f docker-compose.dev.yml up -d",
+    "dev:db:down": "docker compose -f docker-compose.dev.yml down",
+    "dev:api": "pnpm --filter @maru/api dev",
+    "dev:web": "pnpm --filter @maru/web dev",
+    "dev": "pnpm --parallel --filter @maru/api --filter @maru/web dev",
+    "build": "pnpm --filter @maru/shared build && pnpm --filter @maru/api build && pnpm --filter @maru/web build",
+    "typecheck": "pnpm -r typecheck",
+    "db:generate": "pnpm --filter @maru/api db:generate",
+    "db:migrate": "pnpm --filter @maru/api db:migrate",
+    "db:studio": "pnpm --filter @maru/api db:studio"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
+
