@@ -11,6 +11,7 @@
     "dev:web": "pnpm --filter @maru/web dev",
     "dev": "pnpm --parallel --filter @maru/api --filter @maru/web dev",
     "build": "pnpm --filter @maru/shared build && pnpm --filter @maru/api build && pnpm --filter @maru/web build",
+    "test": "pnpm --filter @maru/api test",
     "typecheck": "pnpm -r typecheck",
     "db:generate": "pnpm --filter @maru/api db:generate",
     "db:migrate": "pnpm --filter @maru/api db:migrate",

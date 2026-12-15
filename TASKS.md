@@ -14,26 +14,26 @@
 
 ---
 
-## 2단계: 초대 기반 인증 & 관리자 기능 🚧 다음 진행
+## 2단계: 초대 기반 인증 & 관리자 기능 ✅ 완료
 
 ### Backend (`apps/api`)
-- [ ] 비밀번호/PIN 해싱 유틸 (`argon2`) 및 JWT Access/Refresh 쿠키 발급·검증·로테이션 모듈
-- [ ] 인증 미들웨어 (`requireAuth`, `requireAdmin`) 및 로그인 시도 Rate Limit 강화
-- [ ] `GET /api/auth/status` (최초 관리자 셋업 필요 여부 확인) & `POST /api/auth/setup` (첫 관리자 + 전체 가족방 생성)
-- [ ] `GET /api/invites/:code` (초대 코드 유효성 확인) & `POST /api/auth/register` (초대 코드 가입)
-- [ ] `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/me`, `PATCH /api/auth/me` (프로필/큰 글씨 모드/알림 설정)
-- [ ] 관리자 API: 초대 링크 생성·목록·삭제, 구성원 목록·활성/비활성화·비밀번호 초기화
+- [x] 비밀번호/PIN 해싱 유틸 (`argon2`) 및 JWT Access/Refresh 쿠키 발급·검증·로테이션 모듈
+- [x] 인증 미들웨어 (`requireAuth`, `requireAdmin`) 및 로그인 시도 Rate Limit 강화
+- [x] `GET /api/auth/status` (최초 관리자 셋업 필요 여부 확인) & `POST /api/auth/setup` (첫 관리자 + 전체 가족방 생성)
+- [x] `GET /api/invites/:code` (초대 코드 유효성 확인) & `POST /api/auth/register` (초대 코드 가입)
+- [x] `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/me`, `PATCH /api/auth/me` (프로필/큰 글씨 모드/알림 설정)
+- [x] 관리자 API: 초대 링크 생성·목록·삭제, 구성원 목록·활성/비활성화·비밀번호 초기화
 
 ### Frontend (`apps/web`)
-- [ ] 모바일 퍼스트 레이아웃 셸 (상단 헤더 + 하단 탭 바: 피드 / 앨범 / 캘린더 / 채팅 / 내 정보)
-- [ ] 큰 글씨 모드(`large_text_mode`) 전역 스타일 토글
-- [ ] 최초 관리자 셋업 화면 (`/setup`)
-- [ ] 초대 링크 가입 화면 (`/invite/:code`) & 로그인 화면 (`/login`)
-- [ ] 내 프로필 설정 & 관리자 메뉴 (초대 링크 복사 버튼, 가족 계정 관리, 임시 비밀번호 발급)
+- [x] 모바일 퍼스트 레이아웃 셸 (상단 헤더 + 하단 탭 바: 피드 / 앨범 / 캘린더 / 채팅 / 내 정보)
+- [x] 큰 글씨 모드(`large_text_mode`) 전역 스타일 토글
+- [x] 최초 관리자 셋업 화면 (`/setup`)
+- [x] 초대 링크 가입 화면 (`/invite/:code`) & 로그인 화면 (`/login`)
+- [x] 내 프로필 설정 & 관리자 메뉴 (초대 링크 복사 버튼, 가족 계정 관리, 임시 비밀번호 발급)
 
 ---
 
-## 3단계: 가족 피드 & 미디어 파이프라인
+## 3단계: 가족 피드 & 미디어 파이프라인 🚧 다음 진행
 
 ### Backend (`apps/api`)
 - [ ] 청크 업로드 API (`init`, `chunk`, `complete`) + 로컬 `originals/` 저장
