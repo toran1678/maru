@@ -19,7 +19,7 @@ export const EVENT_REMINDER_QUEUE_NAME = "event-reminders";
 
 let ffmpegAvailablePromise: Promise<boolean> | null = null;
 
-async function checkFfmpegAvailable(): Promise<boolean> {
+export async function checkFfmpegAvailable(): Promise<boolean> {
   if (!ffmpegAvailablePromise) {
     ffmpegAvailablePromise = execFileAsync("ffmpeg", ["-version"])
       .then(() => true)

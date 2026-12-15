@@ -1,5 +1,8 @@
+import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Server as SocketIOServer } from "socket.io";
 import { loadEnv } from "./config/env.js";
 import { createDb } from "./db/index.js";
@@ -17,6 +20,18 @@ async function start() {
   await mkdir(path.join(env.MEDIA_ROOT, "tmp"), { recursive: true });
 
   const { db, pool } = createDb(env.DATABASE_URL);
+
+  const serverDir = path.dirname(fileURLToPath(import.meta.url));
+  const drizzleCandidates = [
+    path.resolve(serverDir, "../drizzle"),
+    path.resolve(process.cwd(), "apps/api/drizzle"),
+    path.resolve(process.cwd(), "drizzle"),
+  ];
+  const migrationsFolder = drizzleCandidates.find((p) => existsSync(p));
+  if (migrationsFolder) {
+    await migrate(db, { migrationsFolder });
+  }
+
   const pushService = createPushService({ env, db });
   const mediaWorker = await startMediaWorker({ env, db, pushService });
 

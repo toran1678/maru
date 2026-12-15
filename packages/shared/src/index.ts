@@ -441,3 +441,25 @@ export interface ChatMessagesResponse {
   messages: ChatMessageItem[];
   nextCursor: string | null;
 }
+
+// ==========================================
+// Admin System & Backup Status (Step 6)
+// ==========================================
+
+export interface BackupStatusRecord {
+  lastBackupAt: string;
+  status: "ok" | "failed";
+  dumpFile?: string;
+  dumpSizeBytes?: number;
+  remoteSynced?: boolean;
+  message?: string;
+}
+
+export interface AdminSystemStatusResponse {
+  database: "connected" | "disconnected";
+  vapidConfigured: boolean;
+  ffmpegAvailable: boolean;
+  mediaFileCount: number;
+  mediaTotalBytes: number;
+  backup: BackupStatusRecord | null;
+}

@@ -1,26 +1,76 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import argon2 from "argon2";
-import { and, desc, eq, isNull, ne } from "drizzle-orm";
+import { and, count, desc, eq, isNull, ne, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import {
   CreateInviteSchema,
   ResetUserPasswordSchema,
   UpdateUserRoleSchema,
   UpdateUserStatusSchema,
+  type AdminSystemStatusResponse,
   type AdminUserItem,
+  type BackupStatusRecord,
   type InviteListItem,
 } from "@maru/shared";
 import type { AppEnv } from "../config/env.js";
 import type { Database } from "../db/index.js";
-import { invites, refreshTokens, users } from "../db/schema.js";
+import { invites, media, refreshTokens, users } from "../db/schema.js";
 import { createAuthGuards } from "../lib/auth-middleware.js";
 import { generateInviteCode } from "../lib/jwt.js";
+import { checkFfmpegAvailable } from "../workers/media-processor.js";
 
 export async function registerAdminRoutes(
   app: FastifyInstance,
   deps: { env: AppEnv; db: Database }
 ) {
-  const { db } = deps;
+  const { env, db } = deps;
   const { requireAdmin } = createAuthGuards(deps);
+
+  app.get<{ Reply: AdminSystemStatusResponse }>(
+    "/api/admin/system-status",
+    { preHandler: requireAdmin },
+    async () => {
+      let dbConnected = false;
+      let mediaFileCount = 0;
+      let mediaTotalBytes = 0;
+
+      try {
+        await db.execute(sql`SELECT 1`);
+        dbConnected = true;
+        const [mediaStats] = await db
+          .select({
+            totalCount: count(),
+            totalBytes: sql<number>`COALESCE(SUM(${media.sizeBytes}), 0)::bigint`,
+          })
+          .from(media);
+        mediaFileCount = Number(mediaStats?.totalCount ?? 0);
+        mediaTotalBytes = Number(mediaStats?.totalBytes ?? 0);
+      } catch {
+        dbConnected = false;
+      }
+
+      let backup: BackupStatusRecord | null = null;
+      try {
+        const raw = await readFile(
+          path.resolve(env.MEDIA_ROOT, ".backup-status.json"),
+          "utf8"
+        );
+        backup = JSON.parse(raw) as BackupStatusRecord;
+      } catch {
+        backup = null;
+      }
+
+      return {
+        database: dbConnected ? "connected" : "disconnected",
+        vapidConfigured: Boolean(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY),
+        ffmpegAvailable: await checkFfmpegAvailable(),
+        mediaFileCount,
+        mediaTotalBytes,
+        backup,
+      };
+    }
+  );
 
   app.get<{ Reply: { invites: InviteListItem[] } }>(
     "/api/admin/invites",

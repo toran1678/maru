@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 import {
   Check,
   Copy,
+  HardDrive,
   KeyRound,
   Link2,
   Trash2,
@@ -10,15 +11,22 @@ import {
   UserX,
   Users,
 } from "lucide-react";
-import type { AdminUserItem, InviteListItem } from "@maru/shared";
+import type {
+  AdminSystemStatusResponse,
+  AdminUserItem,
+  InviteListItem,
+} from "@maru/shared";
 import { useAuth } from "../context/AuthContext.js";
 import { ApiError, apiFetch } from "../lib/api.js";
+import { formatBytes } from "../lib/format.js";
 
 export function AdminPage() {
   const { user } = useAuth();
 
   const [invites, setInvites] = useState<InviteListItem[]>([]);
   const [members, setMembers] = useState<AdminUserItem[]>([]);
+  const [systemStatus, setSystemStatus] =
+    useState<AdminSystemStatusResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,12 +43,16 @@ export function AdminPage() {
     setLoading(true);
     setError(null);
     try {
-      const [invRes, userRes] = await Promise.all([
+      const [invRes, userRes, sysRes] = await Promise.all([
         apiFetch<{ invites: InviteListItem[] }>("/api/admin/invites"),
         apiFetch<{ users: AdminUserItem[] }>("/api/admin/users"),
+        apiFetch<AdminSystemStatusResponse>("/api/admin/system-status").catch(
+          () => null
+        ),
       ]);
       setInvites(invRes.invites);
       setMembers(userRes.users);
+      setSystemStatus(sysRes);
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : "관리자 데이터를 불러오지 못했습니다."
@@ -393,6 +405,50 @@ export function AdminPage() {
           })}
         </div>
       </section>
+
+      {systemStatus && (
+        <section className="maru-surface overflow-hidden">
+          <div className="flex items-center gap-2 px-5 py-4">
+            <HardDrive className="h-5 w-5 text-[#B84A24]" />
+            <h2 className="text-base font-bold tracking-tight">
+              서버 및 백업 상태
+            </h2>
+          </div>
+
+          <div className="maru-rows border-t border-[#191714]/12 text-sm">
+            <div className="flex items-center justify-between px-5 py-3">
+              <span className="text-[#625C53]">데이터베이스</span>
+              <span className="font-semibold">
+                {systemStatus.database === "connected" ? "정상 연결" : "연결 끊김"}
+              </span>
+            </div>
+            <div className="flex items-center justify-between px-5 py-3">
+              <span className="text-[#625C53]">보관 미디어</span>
+              <span className="maru-tabular font-semibold">
+                {systemStatus.mediaFileCount}개 ·{" "}
+                {formatBytes(systemStatus.mediaTotalBytes)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between px-5 py-3">
+              <span className="text-[#625C53]">영상 변환(FFmpeg) / 푸시(VAPID)</span>
+              <span className="font-semibold">
+                {systemStatus.ffmpegAvailable ? "FFmpeg 활성" : "FFmpeg 미설치"} ·{" "}
+                {systemStatus.vapidConfigured ? "푸시 활성" : "푸시 미설정"}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-3 px-5 py-3">
+              <span className="text-[#625C53]">최근 자동 백업</span>
+              <span className="maru-tabular text-right font-semibold">
+                {systemStatus.backup
+                  ? `${systemStatus.backup.status === "ok" ? "성공" : "실패"} (${new Date(
+                      systemStatus.backup.lastBackupAt
+                    ).toLocaleString("ko-KR")})`
+                  : "백업 기록 없음"}
+              </span>
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

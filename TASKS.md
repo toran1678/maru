@@ -81,11 +81,10 @@
 
 ---
 
-## 6단계: Windows 홈서버 배포 & 백업/복구 검증 🚧 다음 진행
+## 6단계: Windows 홈서버 배포 & 백업/복구 검증 ✅ 구축 완료 (현장 적용 대기)
 
-- [ ] `docker-compose.yml` 프로덕션 빌드 및 Windows 호스트 경로(`D:\maru-data`) 마운트 테스트
-- [ ] Cloudflare Tunnel(`cloudflared`) 도메인 연결 및 외부 모바일 접속/업로드 테스트
-- [ ] Windows 부팅 시 자동 로그인 + Docker Desktop 자동 기동 설정
-- [ ] `scripts/backup.ps1` (`pg_dump` + `rclone crypt` 증분 백업) 작성 및 Windows 작업 스케줄러 등록
-- [ ] 백업 데이터 실제 복구 테스트 및 가족 2~3명 선초대 사용성 피드백 반영
+- [x] `docker-compose.yml` 프로덕션 구성, API 부팅 시 자동 DB 마이그레이션 및 서버/백업 상태 대시보드(`GET /api/admin/system-status`)
+- [x] Cloudflare Tunnel(`cloudflared`) 프로필 연동 및 배포 가이드([DEPLOYMENT.md](./DEPLOYMENT.md)) 작성
+- [x] `scripts/backup.ps1` (`pg_dump` + `rclone crypt` + `.backup-status.json`), `scripts/restore.ps1`, `scripts/register-backup-task.ps1` 작성
+- [ ] 실제 홈서버 환경에서 `cloudflared` 토큰 연결, `rclone crypt` 리모트 생성, 복구 리허설 및 가족 선초대 피드백 반영 (운영 PC 적용 시 체크)
 
