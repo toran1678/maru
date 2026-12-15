@@ -4,6 +4,7 @@ import { Server as SocketIOServer } from "socket.io";
 import { loadEnv } from "./config/env.js";
 import { createDb } from "./db/index.js";
 import { buildApp } from "./app.js";
+import { startMediaWorker } from "./workers/media-processor.js";
 
 async function start() {
   const env = loadEnv();
@@ -14,7 +15,12 @@ async function start() {
   await mkdir(path.join(env.MEDIA_ROOT, "tmp"), { recursive: true });
 
   const { db, pool } = createDb(env.DATABASE_URL);
-  const app = await buildApp({ env, db });
+  const mediaWorker = await startMediaWorker({ env, db });
+  const app = await buildApp({
+    env,
+    db,
+    enqueueMedia: mediaWorker.enqueueMedia,
+  });
 
   const io = new SocketIOServer(app.server, {
     cors: {
@@ -30,6 +36,7 @@ async function start() {
   const shutdown = async (signal: string) => {
     app.log.info({ signal }, "Shutting down Maru API...");
     io.close();
+    await mediaWorker.stop();
     await app.close();
     await pool.end();
     process.exit(0);
@@ -45,4 +52,3 @@ start().catch((err) => {
   console.error("Failed to start Maru API:", err);
   process.exit(1);
 });
-

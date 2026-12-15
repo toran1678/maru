@@ -10,8 +10,15 @@ import type { AppEnv } from "./config/env.js";
 import type { Database } from "./db/index.js";
 import { registerAdminRoutes } from "./routes/admin.js";
 import { HttpError, registerAuthRoutes } from "./routes/auth.js";
+import { registerMediaRoutes } from "./routes/media.js";
+import { registerPostRoutes } from "./routes/posts.js";
+import type { EnqueueMediaFn } from "./workers/media-processor.js";
 
-export async function buildApp(deps: { env: AppEnv; db: Database }) {
+export async function buildApp(deps: {
+  env: AppEnv;
+  db: Database;
+  enqueueMedia?: EnqueueMediaFn;
+}) {
   const { env, db } = deps;
 
   const app = Fastify({
@@ -96,6 +103,8 @@ export async function buildApp(deps: { env: AppEnv; db: Database }) {
 
   await registerAuthRoutes(app, deps);
   await registerAdminRoutes(app, deps);
+  await registerMediaRoutes(app, deps);
+  await registerPostRoutes(app, deps);
 
   return app;
 }

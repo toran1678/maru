@@ -33,26 +33,26 @@
 
 ---
 
-## 3단계: 가족 피드 & 미디어 파이프라인 🚧 다음 진행
+## 3단계: 가족 피드 & 미디어 파이프라인 ✅ 완료
 
 ### Backend (`apps/api`)
-- [ ] 청크 업로드 API (`init`, `chunk`, `complete`) + 로컬 `originals/` 저장
-- [ ] `pg-boss` 비동기 워커 연동: `sharp`(EXIF 회전 보정 + WebP 썸네일) & `ffmpeg`(H.264 MP4 + 썸네일)
-- [ ] 인증된 미디어 스트리밍 (`thumbnail`, `stream` Range 지원, `original` 다운로드)
-- [ ] 게시글 CRUD (`POST/GET/PATCH/DELETE /api/posts`), 관리자 공지 고정(`is_pinned`)
-- [ ] 작성자별 / 월별 / 연도별 앨범 조회 API
-- [ ] 댓글/대댓글(`comments`) 및 SVG 이모지 리액션(`reactions`) 토글 API
+- [x] 청크 업로드 API (`init`, `chunk`, `complete`) + 로컬 `originals/` 저장
+- [x] `pg-boss` 비동기 워커 연동: `sharp`(EXIF 회전 보정 + WebP 썸네일) & `ffmpeg`(H.264 MP4 + 썸네일)
+- [x] 인증된 미디어 스트리밍 (`thumbnail`, `stream` Range 지원, `original` 다운로드)
+- [x] 게시글 CRUD (`POST/GET/PATCH/DELETE /api/posts`), 관리자 공지 고정(`is_pinned`)
+- [x] 작성자별 / 월별 / 연도별 앨범 조회 API
+- [x] 댓글/대댓글(`comments`) 및 SVG 이모지 리액션(`reactions`) 토글 API
 
 ### Frontend (`apps/web`)
-- [ ] 가족 피드 타임라인 (고정 공지 배너, 작성자/기간 필터, 무한 스크롤)
-- [ ] 글 작성 모달/화면 (다중 사진·영상 선택, 청크 업로드 진행률 표시)
-- [ ] 미디어 라이트박스 뷰어 (확대, 좌우 스와이프, **원본 사진/영상 저장** 버튼)
-- [ ] 월별·연도별 앨범 그리드 뷰
-- [ ] 댓글·대댓글 스레드 및 SVG 이모지 리액션 바
+- [x] 가족 피드 타임라인 (고정 공지 배너, 작성자/기간 필터, 무한 스크롤)
+- [x] 글 작성 모달/화면 (다중 사진·영상 선택, 청크 업로드 진행률 표시)
+- [x] 미디어 라이트박스 뷰어 (확대, 좌우 스와이프, **원본 사진/영상 저장** 버튼)
+- [x] 월별·연도별 앨범 그리드 뷰
+- [x] 댓글·대댓글 스레드 및 SVG 이모지 리액션 바
 
 ---
 
-## 4단계: 공유 캘린더(양/음력) & PWA / Web Push
+## 4단계: 공유 캘린더(양/음력) & PWA / Web Push 🚧 다음 진행
 
 ### Backend (`apps/api`)
 - [ ] 양/음력 변환 유틸 (`korean-lunar-calendar`) 및 연간 반복·D-Day 계산 로직

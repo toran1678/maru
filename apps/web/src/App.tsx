@@ -1,8 +1,10 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import { CalendarHeart, Images, MessageCircle, Newspaper } from "lucide-react";
+import { CalendarHeart, MessageCircle } from "lucide-react";
 import { AppShell } from "./components/AppShell.js";
 import { AuthProvider, useAuth } from "./context/AuthContext.js";
 import { AdminPage } from "./pages/AdminPage.js";
+import { AlbumsPage } from "./pages/AlbumsPage.js";
+import { FeedPage } from "./pages/FeedPage.js";
 import { InviteRegisterPage } from "./pages/InviteRegisterPage.js";
 import { LoginPage } from "./pages/LoginPage.js";
 import { PlaceholderTabPage } from "./pages/PlaceholderTabPage.js";
@@ -60,38 +62,8 @@ function AppRoutes() {
   return (
     <AppShell>
       <Routes>
-        <Route
-          path="/feed"
-          element={
-            <PlaceholderTabPage
-              title="가족 피드"
-              stage="3단계"
-              description="우리 가족의 일상 소식과 사진·영상을 시간순으로 모아봅니다."
-              features={[
-                "텍스트 + 다중 사진·짧은 동영상 업로드 (청크 분할 전송)",
-                "공지글 상단 고정 및 작성자별 모아보기",
-                "댓글·대댓글과 6종 SVG 이모지 반응",
-              ]}
-              icon={<Newspaper className="h-5 w-5" />}
-            />
-          }
-        />
-        <Route
-          path="/albums"
-          element={
-            <PlaceholderTabPage
-              title="추억 앨범"
-              stage="3단계"
-              description="촬영 날짜와 월별·연도별로 정리된 가족 사진첩입니다."
-              features={[
-                "EXIF 회전 보정 및 경량 WebP 썸네일 빠른 로딩",
-                "원본 사진·영상 파일 그대로 기기 저장",
-                "연도·월별 그리드 모아보기",
-              ]}
-              icon={<Images className="h-5 w-5" />}
-            />
-          }
-        />
+        <Route path="/feed" element={<FeedPage />} />
+        <Route path="/albums" element={<AlbumsPage />} />
         <Route
           path="/calendar"
           element={

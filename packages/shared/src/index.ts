@@ -172,3 +172,141 @@ export interface AdminUserItem {
   isActive: boolean;
   createdAt: string;
 }
+
+// ==========================================
+// Feed, Media, Comments, Reactions, Albums (Step 3)
+// ==========================================
+
+export const MAX_MEDIA_SIZE_BYTES = 1024 * 1024 * 1024; // 1GB
+export const DEFAULT_UPLOAD_CHUNK_BYTES = 10 * 1024 * 1024; // 10MB (Cloudflare 100MB 제한 여유)
+
+export const InitUploadSchema = z.object({
+  fileName: z.string().trim().min(1).max(255),
+  mimeType: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v.startsWith("image/") || v.startsWith("video/"),
+      "사진 또는 동영상 파일만 업로드할 수 있습니다."
+    ),
+  sizeBytes: z.coerce
+    .number()
+    .int()
+    .positive()
+    .max(MAX_MEDIA_SIZE_BYTES, "파일 크기는 1GB 이하만 지원합니다."),
+  totalChunks: z.coerce.number().int().min(1).max(500),
+  takenAt: z.string().datetime().nullable().optional(),
+});
+export type InitUploadInput = z.infer<typeof InitUploadSchema>;
+
+export interface InitUploadResponse {
+  uploadId: string;
+  chunkSizeBytes: number;
+}
+
+export interface MediaItem {
+  id: string;
+  postId: string | null;
+  type: MediaType;
+  status: MediaStatus;
+  mimeType: string;
+  width: number | null;
+  height: number | null;
+  durationSeconds: number | null;
+  takenAt: string | null;
+  sizeBytes: number;
+  sortOrder: number;
+  createdAt: string;
+  thumbnailUrl: string;
+  streamUrl: string;
+  originalUrl: string;
+}
+
+export interface FamilyAuthorItem {
+  id: string;
+  name: string;
+  nickname: string;
+  avatarUrl: string | null;
+  role: UserRole;
+}
+
+export const CreatePostSchema = z
+  .object({
+    content: z.string().trim().max(5000, "게시글은 5,000자 이하로 작성해 주세요.").default(""),
+    mediaIds: z.array(z.string().uuid()).max(30).default([]),
+  })
+  .refine(
+    (data) => data.content.length > 0 || data.mediaIds.length > 0,
+    "내용을 입력하거나 사진·영상을 1개 이상 올려주세요."
+  );
+export type CreatePostInput = z.infer<typeof CreatePostSchema>;
+
+export const UpdatePostSchema = z.object({
+  content: z.string().trim().min(1, "내용을 입력해 주세요.").max(5000),
+});
+export type UpdatePostInput = z.infer<typeof UpdatePostSchema>;
+
+export const PinPostSchema = z.object({
+  isPinned: z.boolean(),
+});
+export type PinPostInput = z.infer<typeof PinPostSchema>;
+
+export const CreateCommentSchema = z.object({
+  content: z
+    .string()
+    .trim()
+    .min(1, "댓글 내용을 입력해 주세요.")
+    .max(1000, "댓글은 1,000자 이하로 입력해 주세요."),
+  parentId: z.string().uuid().nullable().optional(),
+});
+export type CreateCommentInput = z.infer<typeof CreateCommentSchema>;
+
+export const ToggleReactionSchema = z.object({
+  emoji: z.enum(REACTION_KEYS),
+});
+export type ToggleReactionInput = z.infer<typeof ToggleReactionSchema>;
+
+export interface CommentItem {
+  id: string;
+  postId: string;
+  parentId: string | null;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+  author: FamilyAuthorItem;
+}
+
+export interface ReactionSummary {
+  emoji: ReactionKey;
+  count: number;
+  reactedByMe: boolean;
+}
+
+export interface PostItem {
+  id: string;
+  content: string;
+  isPinned: boolean;
+  createdAt: string;
+  updatedAt: string;
+  author: FamilyAuthorItem;
+  media: MediaItem[];
+  reactions: ReactionSummary[];
+  commentCount: number;
+}
+
+export interface FeedResponse {
+  posts: PostItem[];
+  nextCursor: string | null;
+}
+
+export interface AlbumPeriodSummary {
+  year: number;
+  month: number;
+  count: number;
+}
+
+export interface AlbumsResponse {
+  items: MediaItem[];
+  nextCursor: string | null;
+  periods: AlbumPeriodSummary[];
+}
